@@ -42,6 +42,12 @@ export default function MenuBar({
     hour12: true,
   });
 
+  const iosTime = now.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: false,
+  });
+
   const menuSurface = darkMode
     ? "bg-neutral-900/75 text-white border-white/10"
     : "bg-white/60 text-neutral-900 border-white/40";
@@ -109,10 +115,58 @@ export default function MenuBar({
   ];
 
   return (
-    <header
-      ref={barRef}
-      className={`fixed inset-x-0 top-0 z-50 flex h-7 items-center justify-between border-b px-3 text-[13px] font-medium backdrop-blur-xl transition-colors ${menuSurface}`}
-    >
+    <>
+      {/* ── iPhone Status Bar & Dynamic Island (Mobile < 768px) ── */}
+      <header className="fixed inset-x-0 top-0 z-50 flex h-11 items-center justify-between px-6 text-white select-none md:hidden">
+        {/* Left: iOS Time */}
+        <span className="w-14 text-[14px] font-semibold tracking-tight tabular-nums">
+          {iosTime}
+        </span>
+
+        {/* Center: Dynamic Island (tap for Spotlight Search) */}
+        <button
+          type="button"
+          onClick={onOpenSpotlight}
+          aria-label="Open Spotlight Search"
+          className="flex h-[26px] w-[96px] items-center justify-between rounded-full bg-black px-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.45)] ring-1 ring-white/10 transition-transform active:scale-95"
+        >
+          <Search size={11} className="text-white/45" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0b1020] ring-1 ring-white/15" />
+        </button>
+
+        {/* Right: Cellular, Wi-Fi, Battery & Theme */}
+        <div className="flex w-20 items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={onToggleDark}
+            aria-label="Toggle Appearance"
+            className="mr-0.5 rounded-full p-1 text-white/85 active:bg-white/15"
+          >
+            {darkMode ? <Sun size={12} /> : <Moon size={12} />}
+          </button>
+          {/* Cellular bars */}
+          <svg viewBox="0 0 18 12" className="h-2.5 w-3.5 fill-current" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="0.8" />
+            <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.8" />
+            <rect x="9" y="3" width="3" height="9" rx="0.8" />
+            <rect x="13.5" y="0" width="3" height="12" rx="0.8" />
+          </svg>
+          <Wifi size={13} strokeWidth={2.4} />
+          {/* iOS Battery */}
+          <div className="flex items-center gap-0.5">
+            <div className="flex h-[11px] w-[21px] items-center rounded-[3px] border border-white/60 p-[1.5px]">
+              <div className="h-full w-[82%] rounded-[1.5px] bg-white" />
+            </div>
+            <div className="h-1 w-[1.5px] rounded-r-full bg-white/60" />
+          </div>
+        </div>
+      </header>
+
+      {/* ── macOS Menu Bar (Desktop >= 768px) ── */}
+      <header
+        ref={barRef}
+        className={`fixed inset-x-0 top-0 z-50 hidden h-7 items-center justify-between border-b px-3 text-[13px] font-medium backdrop-blur-xl transition-colors md:flex ${menuSurface}`}
+      >
       {/* Left: Apple + Active App + Menus */}
       <div className="flex items-center gap-1">
         {menus.map((menu) => (
@@ -218,6 +272,7 @@ export default function MenuBar({
           <span>{formattedTime}</span>
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

@@ -74,46 +74,92 @@ export default function Dock({ windows, onOpenApp, darkMode }) {
   ];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-2.5 z-50 flex justify-center px-2">
-      <motion.nav
-        aria-label="macOS Dock"
-        onMouseMove={(e) => mouseX.set(e.pageX)}
-        onMouseLeave={() => mouseX.set(Infinity)}
-        className={`pointer-events-auto flex max-w-full items-end gap-1.5 overflow-x-auto rounded-2xl border px-2.5 py-2 backdrop-blur-2xl sm:gap-2 sm:overflow-visible sm:px-3 ${dockBg}`}
-      >
-        {/* ── App icons ── */}
-        {DESKTOP_APPS.map((app) => {
-          const winState = windows[app.id];
-          const isOpen = Boolean(winState?.isOpen && !winState?.isMinimized);
-          return (
-            <DockItem
+    <>
+      {/* ── iPhone Dock + Home Indicator (Mobile < 768px) ── */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center px-3 pb-2 md:hidden">
+        <nav
+          aria-label="iPhone Dock"
+          className={`card-track pointer-events-auto flex max-w-full items-center gap-3 overflow-x-auto rounded-[28px] border px-3.5 py-2.5 backdrop-blur-2xl ${
+            darkMode
+              ? "bg-neutral-900/60 border-white/15 shadow-[0_14px_38px_rgba(0,0,0,0.55)]"
+              : "bg-white/25 border-white/35 shadow-[0_14px_38px_rgba(0,0,0,0.3)]"
+          }`}
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {DESKTOP_APPS.map((app) => (
+            <button
               key={app.id}
-              mouseX={mouseX}
-              label={app.title}
-              isOpen={isOpen}
+              type="button"
               onClick={() => onOpenApp(app.id)}
+              aria-label={app.title}
+              className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] transition-transform active:scale-90 [&>*]:h-full [&>*]:w-full"
             >
               <AppIcon appId={app.id} />
+            </button>
+          ))}
+
+          <div className={`mx-0.5 h-8 w-px shrink-0 ${divider}`} />
+
+          {socialItems.map((social) => (
+            <a
+              key={social.id}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={social.label}
+              className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] transition-transform active:scale-90 [&>*]:h-full [&>*]:w-full"
+            >
+              <SocialDockIcon type={social.id} />
+            </a>
+          ))}
+        </nav>
+
+        {/* iPhone Home Indicator */}
+        <div className="mt-2 h-1 w-32 rounded-full bg-white/80 shadow-sm" />
+      </div>
+
+      {/* ── macOS Magnifying Dock (Desktop >= 768px) ── */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-2.5 z-50 hidden justify-center px-2 md:flex">
+        <motion.nav
+          aria-label="macOS Dock"
+          onMouseMove={(e) => mouseX.set(e.pageX)}
+          onMouseLeave={() => mouseX.set(Infinity)}
+          className={`pointer-events-auto flex max-w-full items-end gap-2 overflow-visible rounded-2xl border px-3 py-2 backdrop-blur-2xl ${dockBg}`}
+        >
+          {/* ── App icons ── */}
+          {DESKTOP_APPS.map((app) => {
+            const winState = windows[app.id];
+            const isOpen = Boolean(winState?.isOpen && !winState?.isMinimized);
+            return (
+              <DockItem
+                key={app.id}
+                mouseX={mouseX}
+                label={app.title}
+                isOpen={isOpen}
+                onClick={() => onOpenApp(app.id)}
+              >
+                <AppIcon appId={app.id} />
+              </DockItem>
+            );
+          })}
+
+          {/* ── Divider ── */}
+          <div className={`mx-0.5 h-9 w-px shrink-0 self-center ${divider}`} />
+
+          {/* ── Social icons ── */}
+          {socialItems.map((social) => (
+            <DockItem
+              key={social.id}
+              mouseX={mouseX}
+              label={social.label}
+              href={social.href}
+              isOpen={false}
+            >
+              <SocialDockIcon type={social.id} />
             </DockItem>
-          );
-        })}
-
-        {/* ── Divider ── */}
-        <div className={`mx-0.5 h-9 w-px shrink-0 self-center ${divider}`} />
-
-        {/* ── Social icons ── */}
-        {socialItems.map((social) => (
-          <DockItem
-            key={social.id}
-            mouseX={mouseX}
-            label={social.label}
-            href={social.href}
-            isOpen={false}
-          >
-            <SocialDockIcon type={social.id} />
-          </DockItem>
-        ))}
-      </motion.nav>
-    </div>
+          ))}
+        </motion.nav>
+      </div>
+    </>
   );
 }

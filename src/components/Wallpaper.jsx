@@ -771,7 +771,52 @@ function EducationSection() {
 ═══════════════════════════════════════════════════════════════ */
 const NAV = ["Overview", "Experience", "Education"];
 
-function SectionSwitcher({ activeIdx, onGo }) {
+function SectionSwitcher({ activeIdx, onGo, isMobile }) {
+  if (isMobile) {
+    return (
+      <div
+        style={{
+          position: "fixed",
+          bottom: 98,
+          left: "50%",
+          transform: "translateX(-50%)",
+          display: "flex",
+          alignItems: "center",
+          gap: 7,
+          zIndex: 40,
+          padding: "5px 12px",
+          borderRadius: 999,
+          background: "rgba(15, 17, 23, 0.42)",
+          backdropFilter: "blur(14px)",
+          WebkitBackdropFilter: "blur(14px)",
+          border: "1px solid rgba(255, 255, 255, 0.12)",
+        }}
+      >
+        {NAV.map((lbl, i) => {
+          const active = i === activeIdx;
+          return (
+            <button
+              key={lbl}
+              type="button"
+              onClick={() => onGo(i)}
+              aria-label={lbl}
+              style={{
+                width: active ? 8 : 6,
+                height: active ? 8 : 6,
+                padding: 0,
+                borderRadius: "50%",
+                border: "none",
+                cursor: "pointer",
+                background: active ? "#ffffff" : "rgba(255,255,255,0.38)",
+                transition: "all 0.2s ease",
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -835,6 +880,15 @@ export default function Wallpaper() {
   const scrollPos = useRef(0);
   const isAnimating = useRef(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onR = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onR);
+    return () => window.removeEventListener("resize", onR);
+  }, []);
 
   const goTo = useCallback(
     (idx) => {
@@ -888,16 +942,21 @@ export default function Wallpaper() {
     return () => window.removeEventListener("keydown", fn);
   }, [activeIdx, goTo]);
 
-  /* Touch */
+  /* Touch (supports horizontal iPhone page swipe) */
   useEffect(() => {
+    let sx = 0;
     let sy = 0;
     const onS = (e) => {
+      sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     };
     const onE = (e) => {
       if (e.target.closest("[role='dialog']")) return;
+      const dx = sx - e.changedTouches[0].clientX;
       const dy = sy - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 44) goTo(activeIdx + (dy > 0 ? 1 : -1));
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        goTo(activeIdx + (dx > 0 ? 1 : -1));
+      }
     };
     window.addEventListener("touchstart", onS, { passive: true });
     window.addEventListener("touchend", onE, { passive: true });
@@ -946,14 +1005,14 @@ export default function Wallpaper() {
         />
       </div>
 
-      {/* Horizontal track — cleared below MenuBar (32px) and above SectionSwitcher + Dock (134px) */}
+      {/* Horizontal track — cleared below MenuBar/Dynamic Island and above Switcher + Dock */}
       <div
         ref={trackRef}
         className="card-track"
         style={{
           position: "fixed",
-          top: 32,
-          bottom: 134,
+          top: isMobile ? 46 : 32,
+          bottom: isMobile ? 128 : 134,
           left: 0,
           right: 0,
           overflowX: "hidden",
@@ -966,12 +1025,15 @@ export default function Wallpaper() {
           {SECTIONS.map((s, i) => (
             <div
               key={i}
+              className="card-track"
               style={{
                 width: "100vw",
                 height: "100%",
                 flexShrink: 0,
                 overflowX: "hidden",
-                overflowY: "hidden",
+                overflowY: isMobile ? "auto" : "hidden",
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
               }}
             >
               {s}
@@ -980,8 +1042,8 @@ export default function Wallpaper() {
         </div>
       </div>
 
-      {/* Section Switcher */}
-      <SectionSwitcher activeIdx={activeIdx} onGo={goTo} />
+      {/* Section Switcher / iOS Page Dots */}
+      <SectionSwitcher activeIdx={activeIdx} onGo={goTo} isMobile={isMobile} />
     </>
   );
 }
