@@ -984,7 +984,7 @@ export default function Wallpaper() {
       {/* Wallpaper image */}
       <div style={{ position: "fixed", inset: 0, zIndex: -10 }}>
         <img
-          src="/option6.jpg"
+          src="/barca.jpg"
           alt=""
           aria-hidden="true"
           style={{
